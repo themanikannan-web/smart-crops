@@ -1,0 +1,29 @@
+name: Task 03 RAG tests
+
+on:
+  push:
+    paths:
+      - "task-03-rag/**"
+      - ".github/workflows/task-03-rag.yml"
+  pull_request:
+    paths:
+      - "task-03-rag/**"
+      - ".github/workflows/task-03-rag.yml"
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r task-03-rag/requirements.txt
+      - name: Run offline tests
+        working-directory: task-03-rag
+        run: pytest -q
