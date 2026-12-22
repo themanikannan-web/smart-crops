@@ -4,25 +4,10 @@ from __future__ import annotations
 
 import json
 import sys
-from typing import Literal
-
 from openai import OpenAI
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import ValidationError
 
-
-class TaskOutput(BaseModel):
-    """The exact structure the application accepts from the model."""
-
-    model_config = ConfigDict(
-        extra="forbid",
-        strict=True,
-        str_strip_whitespace=True,
-    )
-
-    title: str = Field(min_length=3, max_length=80)
-    description: str = Field(min_length=10, max_length=500)
-    priority: Literal["low", "medium", "high"]
-    completed: bool
+from schema import OPENAI_TASK_SCHEMA, TaskOutput
 
 
 def validate_output(raw_json: str) -> TaskOutput:
@@ -46,22 +31,7 @@ def generate_task(
         raise ValueError("max_attempts must be at least 1")
 
     api_client = client or OpenAI()
-    # OpenAI strict mode supports a subset of JSON Schema. Keep the API schema
-    # simple; Pydantic applies stricter length limits locally after generation.
-    schema = {
-        "type": "object",
-        "properties": {
-            "title": {"type": "string"},
-            "description": {"type": "string"},
-            "priority": {
-                "type": "string",
-                "enum": ["low", "medium", "high"],
-            },
-            "completed": {"type": "boolean"},
-        },
-        "required": ["title", "description", "priority", "completed"],
-        "additionalProperties": False,
-    }
+    schema = OPENAI_TASK_SCHEMA
     previous_error = ""
 
     for attempt in range(1, max_attempts + 1):
