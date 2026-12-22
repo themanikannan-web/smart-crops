@@ -3,7 +3,8 @@ from types import SimpleNamespace
 import pytest
 from pydantic import ValidationError
 
-from main import TaskOutput, generate_task, validate_output
+from main import generate_task, validate_output
+from schema import TaskOutput, OPENAI_TASK_SCHEMA
 
 
 VALID_JSON = (
@@ -38,6 +39,16 @@ class FakeClient:
     def __init__(self, responses):
         self.completions = FakeCompletions(responses)
         self.chat = SimpleNamespace(completions=self.completions)
+
+
+def test_model_schema_requires_all_fields_and_rejects_extra_keys():
+    assert OPENAI_TASK_SCHEMA["required"] == [
+        "title", "description", "priority", "completed"
+    ]
+    assert OPENAI_TASK_SCHEMA["additionalProperties"] is False
+    assert set(OPENAI_TASK_SCHEMA["properties"]) == set(
+        OPENAI_TASK_SCHEMA["required"]
+    )
 
 
 def test_valid_json_becomes_typed_data():
