@@ -4,8 +4,8 @@ A small Python example that turns a natural-language request into **typed, valid
 
 ## What it demonstrates
 
-- **Schema:** `TaskOutput` defines four required fields: `title`, `description`, `priority`, and `completed`.
-- **Validation:** Pydantic checks field types, allowed priority values, text lengths, missing keys, and unexpected keys. Invalid JSON is rejected.
+- **Schema:** `schema.py` defines `TaskOutput`, and the API-facing strict JSON Schema defines four required fields: `title`, `description`, `priority`, and `completed`.
+- **Validation:** Pydantic locally checks field types, allowed priority values, text lengths, missing keys, and unexpected keys. Invalid JSON is rejected.
 - **Retry/repair:** When a response fails local validation, the script makes another model request and includes the validation error. It returns only after validation succeeds.
 - **Safe failure:** After the configured number of attempts, the program raises an error rather than returning untrusted data.
 
