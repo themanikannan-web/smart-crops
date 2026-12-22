@@ -46,7 +46,22 @@ def generate_task(
         raise ValueError("max_attempts must be at least 1")
 
     api_client = client or OpenAI()
-    schema = TaskOutput.model_json_schema()
+    # OpenAI strict mode supports a subset of JSON Schema. Keep the API schema
+    # simple; Pydantic applies stricter length limits locally after generation.
+    schema = {
+        "type": "object",
+        "properties": {
+            "title": {"type": "string"},
+            "description": {"type": "string"},
+            "priority": {
+                "type": "string",
+                "enum": ["low", "medium", "high"],
+            },
+            "completed": {"type": "boolean"},
+        },
+        "required": ["title", "description", "priority", "completed"],
+        "additionalProperties": False,
+    }
     previous_error = ""
 
     for attempt in range(1, max_attempts + 1):
