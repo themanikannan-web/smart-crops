@@ -3,36 +3,31 @@
 from __future__ import annotations
 
 import json
-import os
 import sys
-from enum import Enum
-from typing import Any
+from typing import Literal
 
 from openai import OpenAI
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 
-class Priority(str, Enum):
-    LOW = "low"
-    MEDIUM = "medium"
-    HIGH = "high"
-
-
 class TaskOutput(BaseModel):
     """The exact structure the application accepts from the model."""
 
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    model_config = ConfigDict(
+        extra="forbid",
+        strict=True,
+        str_strip_whitespace=True,
+    )
 
     title: str = Field(min_length=3, max_length=80)
     description: str = Field(min_length=10, max_length=500)
-    priority: Priority
+    priority: Literal["low", "medium", "high"]
     completed: bool
 
 
 def validate_output(raw_json: str) -> TaskOutput:
     """Parse JSON and reject malformed data or values outside the schema."""
-    data: Any = json.loads(raw_json)
-    return TaskOutput.model_validate(data)
+    return TaskOutput.model_validate_json(raw_json, strict=True)
 
 
 def generate_task(
@@ -97,7 +92,7 @@ def generate_task(
 
             return validate_output(content)
 
-        except (json.JSONDecodeError, ValidationError, ValueError) as exc:
+        except (ValidationError, ValueError) as exc:
             previous_error = str(exc)
             print(
                 f"Attempt {attempt}/{max_attempts} failed validation: {exc}",
@@ -118,7 +113,6 @@ def main() -> None:
         raise SystemExit("Please provide a task description.")
 
     task = generate_task(prompt)
-    # model_dump(mode='json') converts the Enum to its JSON string value.
     print(json.dumps(task.model_dump(mode="json"), indent=2))
 
 
